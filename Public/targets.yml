@@ -1,0 +1,68 @@
+targets:
+  # ---- Public edition (App Store): point pairs only. No bus 22, no Live Activity, no server ----
+  Departures:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Info.plist, "*.entitlements"]
+      - path: Shared
+      - path: Public/PrivacyInfo.xcprivacy
+    dependencies:
+      - target: DeparturesWidget
+    info:
+      path: Public/Info.plist
+      properties:
+        CFBundleDisplayName: Departures
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ContactEmail: $(CONTACT_EMAIL)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.navigation
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocationWhenInUseUsageDescription: "Used to pick which of your places you are leaving from. Your location stays on this device."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yukahisamatsu.departures
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_ENTITLEMENTS: Public/Departures.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+
+  DeparturesWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+        excludes: [Info.plist, "*.entitlements"]
+      - path: Shared
+      - path: Public/PrivacyInfo.xcprivacy
+    info:
+      path: Public/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Departures
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ContactEmail: $(CONTACT_EMAIL)
+        NSWidgetWantsLocation: true
+        NSLocationWhenInUseUsageDescription: "Used to pick which of your places you are leaving from. Your location stays on this device."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yukahisamatsu.departures.widget
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_ENTITLEMENTS: Public/DeparturesWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES

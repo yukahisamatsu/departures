@@ -1,0 +1,20 @@
+name: Departures
+options:
+  bundleIdPrefix: com.yukahisamatsu
+  deploymentTarget:
+    iOS: "17.2"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: FK2Y869RS3
+    CODE_SIGN_STYLE: Automatic
+    # Contact sent in the User-Agent (Transitous usage policy). Empty = public repo URL.
+    CONTACT_EMAIL: ""
+
+include:
+  - path: Public/targets.yml
+    relativePaths: false
