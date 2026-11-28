@@ -26,6 +26,8 @@ xcodegen generate
 open Departures.xcodeproj
 ```
 
+The app icon is drawn by `swift tools/icon/main.swift <light|dark> <out.png>`.
+
 Set your own `DEVELOPMENT_TEAM` in `project.yml`, and change the bundle IDs and the App Group
 (`Public/targets.yml`, `Public/*.entitlements`, `PairStore.group` in `Shared/Pairs.swift`) to your own.
 

@@ -5,9 +5,10 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Info.plist, "*.entitlements"]
+        excludes: [Info.plist, "*.entitlements", Assets.xcassets]   # own icon below
       - path: Shared
       - path: Public/PrivacyInfo.xcprivacy
+      - path: Public/Assets.xcassets
     dependencies:
       - target: DeparturesWidget
     info:
