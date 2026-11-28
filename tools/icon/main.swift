@@ -2,13 +2,16 @@
 // Same family as Timebox Clock and Project Timeline: light tile, grey ink, round caps,
 // one red accent. Motif: a route from where you are (red ring) to your other place (dot),
 // with the next vehicle on it, and a faint second route for the one after.
-// Usage: swift tools/icon/main.swift <light|dark> <out.png>
+// Usage: swift tools/icon/main.swift <light|dark> <out.png> [personal]
+// "personal": the author's own edition (bus 22): "22" on the vehicle instead of windows,
+// so the two apps can be told apart on one home screen.
 import AppKit
 
 let style = CommandLine.arguments[1]
 let out = CommandLine.arguments[2]
 let S: CGFloat = 1024
 let dark = style == "dark"
+let personal = CommandLine.arguments.count > 3 && CommandLine.arguments[3] == "personal"
 
 let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: Int(S), height: Int(S), bitsPerComponent: 8, bytesPerRow: 0,
@@ -48,9 +51,17 @@ route(y: y1, ring: red, line: ink, dot: ink, width: 26, r: 56)
 let body = CGRect(x: 362, y: y1 + 48, width: 300, height: 128)
 ctx.addPath(CGPath(roundedRect: body, cornerWidth: 46, cornerHeight: 46, transform: nil))
 ctx.setFillColor(ink); ctx.fillPath()
+if personal {
+    let font = NSFont.systemFont(ofSize: 104, weight: .bold)
+    let text = NSAttributedString(string: "22", attributes: [.font: font, .foregroundColor: NSColor(cgColor: base)!])
+    let line = CTLineCreateWithAttributedString(text)
+    let b = CTLineGetBoundsWithOptions(line, .useOpticalBounds)
+    ctx.textPosition = CGPoint(x: body.midX - b.width / 2 - b.minX, y: body.midY - b.height / 2 - b.minY)
+    CTLineDraw(line, ctx)
+}
 let pad: CGFloat = 30, gap: CGFloat = 18
 let winW = (body.width - 2 * pad - 2 * gap) / 3
-for i in 0..<3 {
+for i in 0..<(personal ? 0 : 3) {
     let win = CGRect(x: body.minX + pad + CGFloat(i) * (winW + gap), y: body.minY + 54, width: winW, height: 46)
     ctx.addPath(CGPath(roundedRect: win, cornerWidth: 15, cornerHeight: 15, transform: nil))
     ctx.setFillColor(base); ctx.fillPath()
