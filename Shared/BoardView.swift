@@ -9,7 +9,11 @@ struct BoardView: View {
 
     private static let hm: DateFormatter = {
         let f = DateFormatter()
+        #if BUS22
         f.timeZone = TimeZone(identifier: "Europe/Amsterdam")
+        #else
+        f.timeZone = .autoupdatingCurrent   // any city in Europe: Lisbon and Athens are not on Amsterdam time
+        #endif
         f.dateFormat = "HH:mm"
         return f
     }()

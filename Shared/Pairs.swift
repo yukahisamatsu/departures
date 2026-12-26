@@ -144,7 +144,7 @@ enum Selector {
 // MARK: - Transitous (MOTIS 2)
 
 enum Transitous {
-    static let base = "https://api.transitous.org/api/v1"
+    static let base = "https://api.transitous.org/api"
 
     struct Found: Identifiable, Hashable {
         var id: String { "\(name)|\(lat)|\(lon)" }
@@ -166,7 +166,7 @@ enum Transitous {
     static func search(_ text: String) async -> [Found] {
         struct Area: Decodable { let name: String; let adminLevel: Double? }
         struct Match: Decodable { let name: String; let lat: Double; let lon: Double; let areas: [Area]? }
-        guard let data = try? await get("/geocode", [.init(name: "text", value: text)]),
+        guard let data = try? await get("/v1/geocode", [.init(name: "text", value: text)]),
               let matches = try? JSONDecoder().decode([Match].self, from: data) else { return [] }
         return matches.prefix(8).map { m in
             let areas = m.areas ?? []
@@ -188,7 +188,7 @@ enum Transitous {
     static func stops(near lat: Double, _ lon: Double) async -> [NearStop] {
         struct S: Decodable { let name: String; let lat: Double; let lon: Double; let modes: [String]? }
         let dLat = 0.0045, dLon = 0.0073
-        guard let data = try? await get("/map/stops", [
+        guard let data = try? await get("/v1/map/stops", [
             .init(name: "min", value: "\(lat - dLat),\(lon - dLon)"),
             .init(name: "max", value: "\(lat + dLat),\(lon + dLon)"),
         ]), let list = try? JSONDecoder().decode([S].self, from: data) else { return [] }
@@ -223,10 +223,15 @@ enum Transitous {
 
     /// Next two direct (no transfer) departures from `from` to `to`.
     static func board(from: Place, to: Place, line: String? = nil, now: Date = .now) async throws -> Board {
-        struct Leg: Decodable { let mode: String; let routeShortName: String?; let startTime: String; let endTime: String }
+        struct Leg: Decodable { let mode: String; let routeShortName: String?; let displayName: String?
+            let startTime: String; let endTime: String
+            /// Since v4 routeShortName is empty when the source has none (some trains); displayName always says something.
+            var line: String? { routeShortName.flatMap { $0.isEmpty ? nil : $0 } ?? displayName }
+        }
         struct Itinerary: Decodable { let legs: [Leg] }
         struct Plan: Decodable { let itineraries: [Itinerary] }
-        let data = try await get("/plan", [
+        // Before v3 maxTransfers is off by one: 0 returns walking only (MOTIS openapi.yaml). Don't go back to v1.
+        let data = try await get("/v5/plan", [
             .init(name: "fromPlace", value: "\(from.lat),\(from.lon)"),
             .init(name: "toPlace", value: "\(to.lat),\(to.lon)"),
             .init(name: "maxTransfers", value: "0"),
@@ -236,11 +241,11 @@ enum Transitous {
         let deps: [Departure] = plan.itineraries.compactMap { it in
             let transit = it.legs.filter { $0.mode != "WALK" }
             guard transit.count == 1, let leg = transit.first,
-                  line == nil || leg.routeShortName?.caseInsensitiveCompare(line!) == .orderedSame,
+                  line == nil || leg.line?.caseInsensitiveCompare(line!) == .orderedSame,
                   let d = date(leg.startTime), let a = date(leg.endTime), d > now.addingTimeInterval(-30)
             else { return nil }
-            return Departure(id: "\(leg.routeShortName ?? "")-\(leg.startTime)", departure: d, arrival: a,
-                             line: leg.routeShortName)
+            return Departure(id: "\(leg.line ?? "")-\(leg.startTime)", departure: d, arrival: a,
+                             line: leg.line)
         }
         .sorted { $0.departure < $1.departure }
         var seen = Set<String>()
